@@ -70,13 +70,13 @@ def initialize(folder, year, day):
     with TemporaryDirectory(dir=folder, prefix=".aoc-init-") as staging:
         staged = Path(staging) / "main.cpp"
         staged.write_text(source, encoding="utf-8")
-        for name in ("main.cpp", "sample.txt", "sample.expected"):
+        for name in ("main.cpp", "input.txt", "sample.txt", "sample.expected"):
             path = folder / name
             try:
                 if name == "main.cpp":
                     os.link(staged, path)
                 else:
-                    path.touch(exist_ok=False)
+                    path.touch(mode=0o600 if name == "input.txt" else 0o666, exist_ok=False)
             except FileExistsError:
                 if not path.is_file():
                     raise ValueError(f"Expected a file at {path}.")

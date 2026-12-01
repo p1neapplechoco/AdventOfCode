@@ -25,7 +25,7 @@ For **2026 Day 1 · Dusty Shed**, the starter is in `years/2026/day01/`.
 Paste the example into `sample.txt`, then edit `part1` in `main.cpp`. It receives a vector of lines, including blank lines, and can return a number or a string. Leave `part2` as `pending` until you're ready for it. [Open the puzzle](https://adventofcode.com/2026/day/1) · [Open the starter](years/2026/day01/main.cpp)
 
 1. Put the first expected answer in `sample.expected` and run `./aoc check`. A mismatch prints a diff showing which lines changed.
-2. Save your personal puzzle input as `input.txt` in the day folder and run `./aoc run`. Answers go to standard output, one per line. Timing goes to standard error.
+2. Paste your personal puzzle input into the empty `input.txt` created by `./aoc init` and run `./aoc run`. Answers go to standard output, one per line. Timing goes to standard error.
 3. When you unlock Part 2, implement `part2`, add the second expected answer on the next line, and run `./aoc check` again.
 
 Pass a day to stay in the current season (`./aoc init 2`), or a year and day to revisit an older puzzle (`./aoc init 2024 6`). The same arguments work with `run`, `watch`, `check`, and `fetch`. Running `init` after a fresh clone restores missing local files and preserves your edits. Set `CXX=clang++` or `CXX=g++` to select a compiler. Watch mode runs on Linux, macOS, or WSL.
@@ -33,7 +33,7 @@ Pass a day to stay in the current season (`./aoc init 2`), or a year and day to 
 <details>
 <summary>Download a personal input from the terminal</summary>
 
-`./aoc fetch` can create `input.txt` for you. It reads the `session` cookie from your logged-in Advent of Code browser session through the `AOC_SESSION` environment variable. In Bash, enter its value at the hidden prompt. Every existing input file is preserved.
+`./aoc fetch` fills an empty or missing `input.txt` and keeps any input you've already saved. It reads the `session` cookie from your logged-in Advent of Code browser session through the `AOC_SESSION` environment variable. In Bash, enter its value at the hidden prompt.
 
 ```bash
 read -rsp 'Advent of Code session: ' AOC_SESSION && echo

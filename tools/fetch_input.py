@@ -20,9 +20,40 @@ def _has_input(target):
         return False
     if not stat.S_ISREG(info.st_mode):
         raise RuntimeError("Expected input.txt to be a regular file.")
-    if info.st_size == 0:
-        raise RuntimeError("input.txt already exists and is empty. Paste your input there, or remove the empty file to fetch it.")
+    return info.st_size > 0
+
+
+def _link_if_absent(source, target):
+    try:
+        os.link(source, target, follow_symlinks=False)
+    except FileExistsError:
+        return False
     return True
+
+
+def _publish(partial, target):
+    previous = target.with_name("input.txt.before-fetch")
+    if os.path.lexists(previous):
+        raise RuntimeError(f"An earlier fetch left {previous.name}. Recover that file before fetching again.")
+    if _link_if_absent(partial, target):
+        return True
+    if _has_input(target):
+        return False
+
+    # Move the placeholder aside so an editor can still win the final link.
+    # Inspect the moved file too: a save may have raced with the rename.
+    try:
+        target.rename(previous)
+    except FileNotFoundError:
+        return _link_if_absent(partial, target)
+    try:
+        return not _has_input(previous) and _link_if_absent(partial, target)
+    finally:
+        # Restore a populated file or the empty placeholder on a failed publish.
+        restored = _link_if_absent(previous, target)
+        if not restored and _has_input(previous) and not previous.samefile(target):
+            raise RuntimeError(f"Two edits overlapped. Both inputs were kept in {target.name} and {previous.name}.")
+        previous.unlink()
 
 
 def _download(year, day, session):
@@ -74,10 +105,7 @@ def fetch_input(folder, year, day):
                 return kept
             data = _download(year, day, session)
             output.write(data)
-        # A save made during the download wins, even at the instant of publication.
-        try:
-            os.link(partial, target)
-        except FileExistsError:
+        if not _publish(partial, target):
             return kept
         return f"Saved {len(data)} bytes to input.txt."
     finally:

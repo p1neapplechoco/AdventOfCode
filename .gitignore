@@ -1,6 +1,7 @@
 # Personal inputs and puzzle examples stay in the local checkout.
 input.txt
 input.txt.part
+input.txt.before-fetch
 .aoc-init-*/
 sample.txt
 sample.expected
