@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Open a day, run a C++ solution, or check the puzzle sample."""
+
+import argparse
+from datetime import datetime, timedelta, timezone
+import difflib
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from time import perf_counter
+
+from tools.calendar_view import show_calendar
+from tools.fetch_input import fetch_input
+from tools.season import event_length
+from tools.watch import watch_solution
+
+
+ROOT = Path(__file__).resolve().parent
+# The December event unlocks at midnight EST (UTC-5).
+EVENT_TIME = timezone(timedelta(hours=-5))
+
+
+def latest_puzzle(today):
+    event_year = today.year if today.month == 12 else today.year - 1
+    last = event_length(event_year)
+    return event_year, min(today.day, last) if today.month == 12 else last
+
+
+def arguments():
+    parser = argparse.ArgumentParser(
+        prog="./aoc",
+        description="Your Advent of Code workbench. Open with no arguments for the calendar.",
+    )
+    commands = parser.add_subparsers(dest="command", metavar="COMMAND")
+    calendar = commands.add_parser("calendar", help="show the season and your local work")
+    calendar.add_argument("year", nargs="?", type=int)
+    for name, description in (
+        ("init", "prepare a day and print its puzzle link"),
+        ("fetch", "download your input using AOC_SESSION"),
+        ("run", "compile and run a C++ solution"),
+        ("watch", "rerun a day whenever the source or input is saved"),
+        ("check", "compare sample output with sample.expected"),
+    ):
+        command = commands.add_parser(name, help=description, description=description)
+        command.add_argument("year", type=int, nargs="?", metavar="YEAR|DAY",
+                             help="a day in the current season, or a year followed by its day")
+        command.add_argument("day", type=int, nargs="?", metavar="DAY",
+                             help="omit both arguments for the latest unlocked puzzle")
+        if name in ("run", "watch"):
+            command.add_argument("--sample", action="store_true", help="use sample.txt instead of input.txt")
+    parser.set_defaults(command="calendar", year=None)
+    return parser
+
+
+def announce(message):
+    if sys.stderr.isatty() and "NO_COLOR" not in os.environ and os.environ.get("TERM") != "dumb":
+        message = f"\033[36m{message}\033[0m"
+    print(message, file=sys.stderr, flush=True)
+
+
+def initialize(folder, year, day):
+    template = (ROOT / "templates" / "main.cpp").read_text(encoding="utf-8")
+    source = template.replace("@YEAR@", str(year)).replace("@DAY@", str(day))
+    folder.mkdir(parents=True, exist_ok=True)
+    created = []
+    # Publish the complete template atomically, even if two terminals run init.
+    with TemporaryDirectory(dir=folder, prefix=".aoc-init-") as staging:
+        staged = Path(staging) / "main.cpp"
+        staged.write_text(source, encoding="utf-8")
+        for name in ("main.cpp", "sample.txt", "sample.expected"):
+            path = folder / name
+            try:
+                if name == "main.cpp":
+                    os.link(staged, path)
+                else:
+                    path.touch(exist_ok=False)
+            except FileExistsError:
+                if not path.is_file():
+                    raise ValueError(f"Expected a file at {path}.")
+            else:
+                created.append(name)
+
+    announce(f"Advent of Code {year}  /  Day {day:02}")
+    print(f"https://adventofcode.com/{year}/day/{day}")
+    status = f"created {', '.join(created)}" if created else "already initialized"
+    print(f"{folder.relative_to(ROOT)}/  ·  {status}")
+    print(f"Try the example: ./aoc run {year} {day} --sample")
+    print(f"Save your input to {folder.relative_to(ROOT)}/input.txt or use ./aoc fetch {year} {day}.")
+
+
+def run_solution(folder, year, day, sample, check):
+    rerun_init = f"./aoc init {year} {day}"
+    source = folder / "main.cpp"
+    puzzle_input = folder / ("sample.txt" if sample else "input.txt")
+    for path in (source, puzzle_input):
+        if not path.is_file():
+            if path.name == "input.txt":
+                raise ValueError(f"Save your puzzle input to {path.relative_to(ROOT)} or use ./aoc fetch {year} {day}.")
+            raise ValueError(f"Missing {path.relative_to(ROOT)}. Run {rerun_init} to create it.")
+
+    if check:
+        expected_file = folder / "sample.expected"
+        if not expected_file.is_file() or expected_file.stat().st_size == 0:
+            raise ValueError(f"Write the expected output in {expected_file.relative_to(ROOT)}, one line per part.")
+        expected = expected_file.read_text(encoding="utf-8").splitlines()
+
+    compiler = shlex.split(os.environ.get("CXX") or "c++")
+    if not compiler:
+        raise ValueError("Set CXX to a C++20 compiler such as g++ or clang++.")
+    announce(f"Advent of Code {year}  /  Day {day:02}  /  {puzzle_input.name}")
+    if puzzle_input.stat().st_size == 0:
+        announce(f"{puzzle_input.relative_to(ROOT)} is empty. Running with zero input lines.")
+
+    with TemporaryDirectory(prefix="aoc-") as build:
+        executable = Path(build) / "solver"
+        subprocess.run(
+            [*compiler, "-std=c++20", "-O2", "-Wall", "-Wextra", str(source), "-o", str(executable)],
+            check=True,
+        )
+        with puzzle_input.open("rb") as data:
+            start = perf_counter()
+            result = subprocess.run(
+                [str(executable)], cwd=folder, stdin=data, stdout=subprocess.PIPE if check else None, check=True
+            )
+            announce(f"Elapsed {(perf_counter() - start) * 1000:.2f} ms")
+
+    if check:
+        actual = result.stdout.decode("utf-8").splitlines()
+        part_one_only = len(expected) == 1 and len(actual) == 2 and actual[1] == "pending"
+        if part_one_only:
+            actual = actual[:1]
+        if actual != expected:
+            changes = difflib.unified_diff(
+                expected, actual, fromfile="sample.expected", tofile="solver output", lineterm=""
+            )
+            print("\n".join(changes), file=sys.stderr)
+            return 1
+        announce("Part 1 sample matches. Part 2 is pending." if part_one_only else "Sample matches.")
+    return 0
+
+
+def main():
+    parser = arguments()
+    args = parser.parse_args()
+    today = datetime.now(EVENT_TIME).date()
+    latest_year, latest_day = latest_puzzle(today)
+    year = args.year
+    day = getattr(args, "day", None)
+    if args.command != "calendar" and year is not None and day is None:
+        if 1000 <= year <= 9999:
+            parser.error(f"missing DAY after {year}. Use ./aoc {args.command} {year} DAY")
+        day, year = year, None
+    year = latest_year if year is None else year
+    if not 2015 <= year <= 9999:
+        parser.error("use a four-digit event year from 2015 onward")
+    if args.command == "calendar":
+        show_calendar(ROOT, year, today)
+        return 0
+
+    day = latest_day if day is None else day
+    if not 1 <= day <= event_length(year):
+        parser.error(f"choose a day from 1 to {event_length(year)} for {year}")
+    folder = ROOT / "years" / str(year) / f"day{day:02}"
+    if args.command == "init":
+        initialize(folder, year, day)
+        return 0
+    if args.command == "watch":
+        if not (folder / "main.cpp").is_file():
+            parser.error(f"initialize the day first with ./aoc init {year} {day}")
+        watch_solution(ROOT, folder, year, day, args.sample)
+        return 0
+    if args.command == "fetch":
+        if not folder.is_dir():
+            parser.error(f"initialize the day first with ./aoc init {year} {day}")
+        if (year, day) > (latest_year, latest_day):
+            parser.error(f"the input unlocks on December {day}, {year} at 00:00 EST")
+        print(fetch_input(folder, year, day))
+        return 0
+    check = args.command == "check"
+    return run_solution(folder, year, day, sample=check or args.sample, check=check)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, RuntimeError, ValueError) as exc:
+        sys.exit(f"aoc: {exc}")
+    except subprocess.CalledProcessError as exc:
+        print(f"aoc: {exc.cmd[0]} exited with status {exc.returncode}", file=sys.stderr)
+        sys.exit(exc.returncode if exc.returncode > 0 else 128 - exc.returncode)
+    except KeyboardInterrupt:
+        sys.exit(130)
