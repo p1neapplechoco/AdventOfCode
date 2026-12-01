@@ -1,135 +1,77 @@
-#include <iostream>
-#include <fstream>
-#include <string>
+#include "../../../tools/puzzle_input.hpp"
+#include <array>
+#include <cstdio>
+#include <cstdlib>
+#include <numeric>
 #include <vector>
 
 using namespace std;
 
-typedef long long ll;
-typedef unsigned long long ull;
+struct Robot
+{
+    int x, y, vx, vy;
+};
 
-const int nrow = 103;
-const int ncol = 101;
+int position(int initial, int velocity, int seconds, int size)
+{
+    long long coordinate = initial + static_cast<long long>(seconds) * velocity;
+    return static_cast<int>((coordinate % size + size) % size);
+}
 
-ll part1();
-ll part2();
+long long part1(const vector<Robot> &robots, int width, int height)
+{
+    array<int, 4> batches{};
+    for (const auto &robot : robots)
+    {
+        int x = position(robot.x, robot.vx, 100, width);
+        int y = position(robot.y, robot.vy, 100, height);
+        if (x == width / 2 || y == height / 2)
+            continue;
+        int quadrant = 2 * (x > width / 2) + (y > height / 2);
+        batches[quadrant]++;
+    }
+    return 1LL * batches[0] * batches[1] * batches[2] * batches[3];
+}
+
+string part2(const vector<Robot> &robots, int width, int height)
+{
+    // The original tree detector looks for 17 consecutive robots in one column.
+    const string streak(17, '#');
+    if (height < static_cast<int>(streak.size()) || robots.size() < streak.size())
+        return "pending";
+
+    int period = lcm(width, height);
+    for (int seconds = 1; seconds <= period; seconds++)
+    {
+        vector<string> columns(width, string(height, ' '));
+        for (const auto &robot : robots)
+        {
+            int x = position(robot.x, robot.vx, seconds, width);
+            int y = position(robot.y, robot.vy, seconds, height);
+            columns[x][y] = '#';
+        }
+        for (const auto &column : columns)
+            if (column.find(streak) != string::npos)
+                return to_string(seconds);
+    }
+    return "pending";
+}
 
 int main()
 {
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
-}
+    const char *sample = getenv("AOC_SAMPLE");
+    bool example = sample && string(sample) == "1";
+    int width = example ? 11 : 101;
+    int height = example ? 7 : 103;
 
-void processPart1(vector<string> &grid, vector<int> &batches, int &x, int &y, int &v_x, int &v_y, int sec)
-{
-    while (v_x < 0)
-        v_x = ncol + v_x;
-    while (v_y < 0)
-        v_y = nrow + v_y;
-
-    ll new_x = (x + sec * v_x) % ncol;
-    ll new_y = (y + sec * v_y) % nrow;
-
-    grid[new_x][new_y] = '#';
-
-    if (new_x == ncol / 2 || new_y == nrow / 2)
-        return;
-
-    if (new_x < ncol / 2 && new_y < nrow / 2)
-        batches[0]++;
-
-    else if (new_x < ncol / 2 && new_y > nrow / 2)
-        batches[1]++;
-
-    else if (new_x > ncol / 2 && new_y < nrow / 2)
-        batches[2]++;
-
-    else if (new_x > ncol / 2 && new_y > nrow / 2)
-        batches[3]++;
-
-    return;
-}
-
-ll part1()
-{
-    ifstream input("input.txt");
-    string line;
-    vector<int> batches(4, 0);
-    vector<string> grid(nrow, string(ncol, ' '));
-
-    int sec = 100;
-
-    while (getline(input, line))
+    vector<Robot> robots;
+    istringstream input(aoc::read_input());
+    for (string line; getline(input, line);)
     {
-        int x, y;
-        int v_x, v_y;
-
-        sscanf(line.c_str(), "p=%d,%d v=%d,%d", &x, &y, &v_x, &v_y);
-
-        processPart1(grid, batches, x, y, v_x, v_y, sec);
+        Robot robot;
+        if (sscanf(line.c_str(), "p=%d,%d v=%d,%d", &robot.x, &robot.y, &robot.vx, &robot.vy) == 4)
+            robots.push_back(robot);
     }
-
-    // ofstream output("output.txt");
-    // for (string l : grid)
-    //     output << l << endl;
-    // output.close();
-
-    ll res = 1;
-    for (ll batch : batches)
-        res = res * batch;
-    input.close();
-
-    return res;
-}
-
-void processPart2(vector<string> &grid, int x, int y, int v_x, int v_y, int sec)
-{
-    while (v_x < 0)
-        v_x = ncol + v_x;
-    while (v_y < 0)
-        v_y = nrow + v_y;
-
-    ll new_x = (x + sec * v_x) % ncol;
-    ll new_y = (y + sec * v_y) % nrow;
-
-    grid[new_x][new_y] = '#';
-}
-
-ll part2()
-{
-    ifstream input;
-    string line;
-    vector<string> tmp(nrow, string(ncol, ' '));
-
-    bool found = false;
-    int res = 0;
-
-    while (!found)
-    {
-        input.open("input.txt");
-        res++;
-
-        vector<string> grid(tmp);
-
-        while (getline(input, line))
-        {
-            int x, y;
-            int v_x, v_y;
-
-            sscanf(line.c_str(), "p=%d,%d v=%d,%d", &x, &y, &v_x, &v_y);
-
-            processPart2(grid, x, y, v_x, v_y, res);
-        }
-
-        // ofstream output("output.txt");
-        // for (string &l : grid)
-        //     output << l << endl;
-        // output.close();
-
-        for (string &l : grid)
-            if (l.find("#################") != string::npos)
-                found = true;
-        input.close();
-    }
-    return res;
+    cout << part1(robots, width, height) << '\n';
+    cout << part2(robots, width, height) << '\n';
 }

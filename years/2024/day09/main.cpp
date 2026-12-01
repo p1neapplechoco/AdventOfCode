@@ -1,156 +1,88 @@
-#include <iostream>
-#include <string>
-#include <fstream>
+#include "../../../tools/puzzle_input.hpp"
+#include <algorithm>
 #include <vector>
-#include <set>
 
 using namespace std;
+using ull = unsigned long long;
 
-typedef long long ll;
-typedef unsigned long long ull;
+vector<int> expandDisk(const string &line)
+{
+    vector<int> disk;
+    for (int i = 0; i < static_cast<int>(line.size()); i++)
+    {
+        int length = line[i] - '0';
+        int block = i % 2 == 0 ? i / 2 : -1;
+        disk.insert(disk.end(), length, block);
+    }
+    return disk;
+}
 
-ull part1();
-ull part2();
+ull checksum(const vector<int> &disk)
+{
+    ull result = 0;
+    for (size_t i = 0; i < disk.size(); i++)
+        if (disk[i] != -1)
+            result += static_cast<ull>(i) * disk[i];
+    return result;
+}
+
+ull part1(istream &input)
+{
+    string line;
+    getline(input, line);
+    auto disk = expandDisk(line);
+    int left = 0, right = static_cast<int>(disk.size()) - 1;
+
+    while (left < right)
+    {
+        while (left < right && disk[left] != -1)
+            left++;
+        while (left < right && disk[right] == -1)
+            right--;
+        if (left < right)
+            swap(disk[left++], disk[right--]);
+    }
+    return checksum(disk);
+}
+
+ull part2(istream &input)
+{
+    string line;
+    getline(input, line);
+    auto disk = expandDisk(line);
+    int right = static_cast<int>(disk.size()) - 1;
+    int files = (static_cast<int>(line.size()) + 1) / 2;
+
+    for (int file = files - 1; file >= 0; file--)
+    {
+        int length = line[2 * file] - '0';
+        if (length == 0)
+            continue;
+        while (disk[right] != file)
+            right--;
+        int start = right - length + 1;
+        right = start - 1;
+
+        // Slide the whole file into the first gap large enough to its left.
+        for (int left = 0; left < start;)
+        {
+            while (left < start && disk[left] != -1)
+                left++;
+            int end = left;
+            while (end < start && disk[end] == -1)
+                end++;
+            if (end - left >= length)
+            {
+                swap_ranges(disk.begin() + start, disk.begin() + start + length, disk.begin() + left);
+                break;
+            }
+            left = end;
+        }
+    }
+    return checksum(disk);
+}
 
 int main()
 {
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
-}
-
-ull helperPart1(string line)
-{
-    vector<int> tmp;
-
-    for (int i = 0; i < line.size(); i++)
-        if (i % 2)
-            while (line[i]-- - '0')
-                tmp.push_back(-1);
-        else
-            while (line[i]-- - '0')
-                tmp.push_back(i / 2);
-
-    int l = 0;
-    int r = tmp.size() - 1;
-
-    while (l < r)
-    {
-        while (tmp[l] != -1)
-            l++;
-
-        while (tmp[r] == -1)
-            r--;
-        if (l >= r)
-            break;
-        swap(tmp[l], tmp[r]);
-        continue;
-    }
-
-    ofstream output("output.txt");
-    for (auto e : tmp)
-        output << e << ",";
-    output.close();
-
-    ull res = 0;
-
-    for (int i = 0; tmp[i] != -1; i++)
-        res += (i * tmp[i]);
-
-    return res;
-}
-
-ull part1()
-{
-    ifstream input("input.txt");
-    string line;
-
-    getline(input, line);
-
-    input.close();
-
-    return helperPart1(line);
-}
-
-ull helperPart2(string line)
-{
-    vector<int> tmp;
-
-    for (int i = 0; i < line.size(); i++)
-        if (i % 2)
-            while (line[i]-- - '0')
-                tmp.push_back(-1);
-        else
-            while (line[i]-- - '0')
-                tmp.push_back(i / 2);
-
-    ull res = 0;
-
-    int r_r = tmp.size() - 1;
-    int r_l = r_r;
-
-    int idx = tmp[tmp.size() - 1];
-
-    while (r_l > -1)
-    {
-        while (tmp[r_r] == -1)
-            r_r--;
-
-        r_l = r_r;
-
-        while (tmp[r_l - 1] == tmp[r_r])
-            r_l--;
-
-        int l_l = 0;
-
-        while (tmp[l_l] != -1)
-            l_l++;
-
-        int l_r = l_l;
-        while (l_r - l_l < r_r - r_l && l_r < r_l)
-        {
-            while (tmp[l_l] != -1)
-                l_l++;
-
-            l_r = l_l;
-
-            while (tmp[l_r + 1] == -1)
-                l_r++;
-
-            if (l_r - l_l < r_r - r_l)
-            {
-                l_l = l_r + 1;
-                continue;
-            }
-        }
-
-        if (l_r > r_l)
-        {
-            r_r = r_l - 1;
-            continue;
-        }
-
-        for (; r_r > r_l - 1; r_r--)
-            swap(tmp[l_l++], tmp[r_r]);
-
-        r_r = r_l - 1;
-        idx--;
-    }
-
-    for (int i = 0; i < tmp.size(); i++)
-        if (tmp[i] != -1)
-            res += (i * tmp[i]);
-
-    return res;
-}
-
-ull part2()
-{
-    ifstream input("input.txt");
-    string line;
-
-    getline(input, line);
-
-    input.close();
-
-    return helperPart2(line);
+    aoc::run(part1, part2);
 }

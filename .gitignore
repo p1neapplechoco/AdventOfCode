@@ -4,6 +4,7 @@ input.txt.part
 .aoc-init-*/
 sample.txt
 sample.expected
+# Protect local data left behind when upgrading an older checkout.
 /archive/2025/data/
 .env
 .env.*
@@ -15,4 +16,5 @@ __pycache__/
 *.out
 /build/
 /archive/*/day_*/main
+/years/*/day*/main
 

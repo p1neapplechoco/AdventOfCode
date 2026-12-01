@@ -1,20 +1,20 @@
-#include <bits/stdc++.h>
+#include "../../../tools/puzzle_input.hpp"
+
+#include <algorithm>
+#include <istream>
+#include <sstream>
+#include <string>
 
 using namespace std;
 
-#define DEBUG(var) \
-    (std::cout << "[DEBUG]: " << #var << " = " << (var) << '\n')
-
 typedef long long ll;
-typedef unsigned long long ull;
 
-ll part1();
-ll part2();
+ll part1(istream &input);
+ll part2(istream &input);
 
 int main()
 {
-    cout << part1() << endl;
-    cout << part2() << endl;
+    aoc::run(part1, part2);
 }
 
 bool is_valid_p1(ll number)
@@ -41,9 +41,8 @@ bool is_valid_p1(ll number)
     return s_l == s_r;
 }
 
-ll part1()
+ll part1(istream &input)
 {
-    ifstream input("../data/2.txt");
     string line;
     ll res = 0;
 
@@ -93,12 +92,10 @@ bool is_valid_p2(ll number)
     return false;
 }
 
-ll part2()
+ll part2(istream &input)
 {
-    ifstream input("../data/2.txt");
     string line;
     ll res = 0;
-    int cur_pos = 50;
 
     while (getline(input, line, ','))
     {

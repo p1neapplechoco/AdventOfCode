@@ -1,5 +1,7 @@
 #include <iostream>
-#include <fstream>
+#include <iterator>
+#include <algorithm>
+#include "../../../tools/puzzle_input.hpp"
 #include <string>
 #include <vector>
 #include <map>
@@ -13,13 +15,12 @@ using namespace std;
 typedef long long ll;
 typedef unsigned long long ull;
 
-ll part1();
-ll part2();
+ll part1(istream &input);
+ll part2(istream &input);
 
 int main()
 {
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
+    aoc::run(part1, part2);
 }
 
 void doMovePart1(vector<string> &grid, int &x, int &y, int dx, int dy)
@@ -62,9 +63,8 @@ void processPart1(vector<string> &grid, int &x, int &y, string moves)
             doMovePart1(grid, x, y, 0, 1);
 }
 
-ll part1()
+ll part1(istream &input)
 {
-    ifstream input("input.txt");
     string line;
     ll res = 0;
 
@@ -89,8 +89,8 @@ ll part1()
     while (getline(input, line))
         processPart1(grid, x, y, line);
 
-    for (int i = 0; i < grid.size(); i++)
-        for (int j = 0; j < grid[i].size(); j++)
+    for (int i = 0; i < ssize(grid); i++)
+        for (int j = 0; j < ssize(grid[i]); j++)
             if (grid[i][j] == 'O')
                 res += 100 * i + j;
 
@@ -104,20 +104,22 @@ void dfsBoxes(vector<string> &grid, int x, int y, int dx, int dy, set<pair<int, 
 
     if (grid[y][x] == ']')
     {
-        adj.insert({y, x - 1});
+        if (!adj.insert({y, x - 1}).second)
+            return;
         dfsBoxes(grid, x - 1 + dx, y + dy, dx, dy, adj);
     }
 
     else if (grid[y][x] == '[')
     {
-        adj.insert({y, x});
+        if (!adj.insert({y, x}).second)
+            return;
         dfsBoxes(grid, x + 1 + dx, y + dy, dx, dy, adj);
     }
 
     dfsBoxes(grid, x + dx, y + dy, dx, dy, adj);
 }
 
-bool moveMultipleBoxes(vector<string> &grid, set<pair<int, int>> &adj, int dx, int dy, int i)
+bool moveMultipleBoxes(vector<string> &grid, set<pair<int, int>> &adj, int dx, int dy)
 {
     vector<pair<int, int>> boxes(adj.begin(), adj.end());
 
@@ -130,14 +132,10 @@ bool moveMultipleBoxes(vector<string> &grid, set<pair<int, int>> &adj, int dx, i
             return false;
     }
 
-    for (int j = (dy < 0) ? 0 : boxes.size() - 1; (dy < 0) ? j < boxes.size() : j >= 0; (dy < 0) ? j++ : j--)
+    if (dy > 0)
+        reverse(boxes.begin(), boxes.end());
+    for (const auto &[by, bx] : boxes)
     {
-        int by = boxes[j].first;
-        int bx = boxes[j].second;
-
-        if (grid[by + dy][bx + dx] == '#' || grid[by + dy][bx + dx] == '#')
-            continue;
-
         grid[by + dy][bx + dx] = '[';
         grid[by][bx] = '.';
 
@@ -184,7 +182,7 @@ void doMovePart2(vector<string> &grid, int &x, int &y, int dx, int dy)
                 return;
             if (grid[y + (i + 1) * dy][x] == '.')
             {
-                if (!moveMultipleBoxes(grid, adj, dx, dy, i))
+                if (!moveMultipleBoxes(grid, adj, dx, dy))
                     return;
                 break;
             }
@@ -211,9 +209,8 @@ void processPart2(vector<string> &grid, int &x, int &y, string moves)
             doMovePart2(grid, x, y, 0, 1);
 }
 
-ll part2()
+ll part2(istream &input)
 {
-    ifstream input("input.txt");
     string line;
     ll res = 0;
 
@@ -228,7 +225,7 @@ ll part2()
             break;
 
         string tmp = "";
-        for (int i = 0; i < line.size(); i++)
+        for (int i = 0; i < ssize(line); i++)
         {
             if (line[i] == '.')
                 tmp += "..";
@@ -252,8 +249,8 @@ ll part2()
     while (getline(input, line))
         processPart2(grid, x, y, line);
 
-    for (int i = 0; i < grid.size(); i++)
-        for (int j = 0; j < grid[i].size(); j++)
+    for (int i = 0; i < ssize(grid); i++)
+        for (int j = 0; j < ssize(grid[i]); j++)
             if (grid[i][j] == '[')
                 res += 100 * i + j;
 

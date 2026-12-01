@@ -1,26 +1,26 @@
-#include <bits/stdc++.h>
-#include <deque>
+#include "../../../tools/puzzle_input.hpp"
+
+#include <iterator>
+#include <map>
+#include <stack>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace std;
 
-#define DEBUG(var) \
-    (std::cout << "[DEBUG]: " << #var << " = " << (var) << '\n')
-
 typedef long long ll;
-typedef unsigned long long ull;
 
-ll part1();
-ll part2();
+ll part1(istream &input);
+ll part2(istream &input);
 
 int main()
 {
-    cout << part1() << endl;
-    cout << part2() << endl;
+    aoc::run(part1, part2);
 }
 
-ll part1()
+ll part1(istream &input)
 {
-    ifstream input("../data/7.txt");
     string line;
     ll res = 0;
 
@@ -31,8 +31,11 @@ ll part1()
         grid.push_back(line);
     }
 
+    if (grid.empty())
+        return 0;
+
     ll start_pos = 0;
-    for (ll i = 0; i < grid[0].size(); i++)
+    for (ll i = 0; i < ssize(grid[0]); i++)
     {
         if (grid[0][i] == 'S')
         {
@@ -49,7 +52,7 @@ ll part1()
         auto [x, y] = st.top();
         st.pop();
 
-        if (y >= grid.size() || x < 0 || x >= grid[0].size() || grid[y][x] == '|')
+        if (y >= ssize(grid) || x < 0 || x >= ssize(grid[0]) || grid[y][x] == '|')
         {
             continue;
         }
@@ -74,12 +77,12 @@ ll part1()
 
 ll count_path(vector<string> &grid, map<pair<ll, ll>, ll> &dp, ll x, ll y)
 {
-    if (x < 0 || x >= grid[0].size())
+    if (x < 0 || x >= ssize(grid[0]))
     {
         return 0;
     }
 
-    if (y >= grid.size())
+    if (y >= ssize(grid))
     {
         return 1;
     }
@@ -103,9 +106,8 @@ ll count_path(vector<string> &grid, map<pair<ll, ll>, ll> &dp, ll x, ll y)
     return dp[{x, y}];
 }
 
-ll part2()
+ll part2(istream &input)
 {
-    ifstream input("../data/7.txt");
     string line;
     ll res = 0;
 
@@ -116,8 +118,11 @@ ll part2()
         grid.push_back(line);
     }
 
+    if (grid.empty())
+        return 0;
+
     ll start_pos = 0;
-    for (ll i = 0; i < grid[0].size(); i++)
+    for (ll i = 0; i < ssize(grid[0]); i++)
     {
         if (grid[0][i] == 'S')
         {

@@ -1,23 +1,24 @@
-#include <bits/stdc++.h>
+#include "../../../tools/puzzle_input.hpp"
+
+#include <algorithm>
+#include <istream>
+#include <map>
+#include <string>
+#include <utility>
 
 using namespace std;
 
-#define DEBUG(var) \
-    (std::cout << "[DEBUG]: " << #var << " = " << (var) << '\n')
-
 typedef long long ll;
-typedef unsigned long long ull;
 
-ll part1();
-ll part2();
+ll part1(istream &input);
+ll part2(istream &input);
 
 int main()
 {
-    cout << part1() << endl;
-    cout << part2() << endl;
+    aoc::run(part1, part2);
 }
 
-string max_joltage_helper(map<pair<int, int>, string> &dp, const string &bank, int start, int depth)
+string max_joltage_helper(map<pair<size_t, size_t>, string> &dp, const string &bank, size_t start, size_t depth)
 {
     if (depth == 0 || start >= bank.length() || depth > bank.length() - start)
         return "";
@@ -32,38 +33,36 @@ string max_joltage_helper(map<pair<int, int>, string> &dp, const string &bank, i
     return dp[{start, depth}];
 }
 
-string max_joltage(const string &bank, int depth)
+string max_joltage(const string &bank, size_t depth)
 {
-    map<pair<int, int>, string> dp;
+    map<pair<size_t, size_t>, string> dp;
     return max_joltage_helper(dp, bank, 0, depth);
 }
 
-ll part1()
+ll part1(istream &input)
 {
-    ifstream input("../data/3.txt");
     string line;
     ll res = 0;
 
     while (getline(input, line))
     {
         string a = max_joltage(line, 2);
-        // DEBUG(a);
+
         res += stoll(a);
     }
 
     return res;
 }
 
-ll part2()
+ll part2(istream &input)
 {
-    ifstream input("../data/3.txt");
     string line;
     ll res = 0;
 
     while (getline(input, line))
     {
         string a = max_joltage(line, 12);
-        // DEBUG(a);
+
         res += stoll(a);
     }
 

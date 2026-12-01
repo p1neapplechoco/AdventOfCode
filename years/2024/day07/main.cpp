@@ -1,25 +1,23 @@
+#include "../../../tools/puzzle_input.hpp"
+
 #include <iostream>
-#include <fstream>
 #include <vector>
 #include <string>
 
 using namespace std;
 
-typedef ll ll;
+typedef long long ll;
 typedef unsigned long long ull;
 
-void readFile(string filename, vector<ll> &nums, ll &target);
-
-ll part1();
-ll part2();
+ll part1(istream &input);
+ll part2(istream &input);
 
 int main()
 {
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
+    aoc::run(part1, part2);
 }
 
-bool sumOrProduct(vector<ll> &nums, ll target, ll cur, int idx)
+bool sumOrProduct(vector<ll> &nums, ll target, ll cur, size_t idx)
 {
     if (idx >= nums.size())
         return cur == target;
@@ -27,9 +25,8 @@ bool sumOrProduct(vector<ll> &nums, ll target, ll cur, int idx)
     return sumOrProduct(nums, target, cur + nums[idx], idx + 1) || sumOrProduct(nums, target, cur * nums[idx], idx + 1);
 }
 
-ll part1()
+ll part1(istream &input)
 {
-    ifstream input("input.txt");
     string line;
 
     ll res = 0;
@@ -39,8 +36,9 @@ ll part1()
         vector<ll> nums;
         ll target;
 
-        int idx = line.find(':');
-        target = stoll(line.substr(0, idx += 2));
+        size_t idx = line.find(':');
+        target = stoll(line.substr(0, idx));
+        idx += 2;
         string tmp = "";
         while (idx < line.length())
         {
@@ -66,7 +64,7 @@ ll part1()
     return res;
 }
 
-bool concatenation(vector<ll> &nums, ll target, ll cur, int idx)
+bool concatenation(vector<ll> &nums, ll target, ll cur, size_t idx)
 {
     if (idx >= nums.size())
         return cur == target;
@@ -76,9 +74,8 @@ bool concatenation(vector<ll> &nums, ll target, ll cur, int idx)
            concatenation(nums, target, stoll(to_string(cur) + to_string(nums[idx])), idx + 1);
 }
 
-ll part2()
+ll part2(istream &input)
 {
-    ifstream input("input.txt");
     string line;
 
     ll res = 0;
@@ -88,8 +85,9 @@ ll part2()
         vector<ll> nums;
         ll target;
 
-        int idx = line.find(':');
-        target = stoll(line.substr(0, idx += 2));
+        size_t idx = line.find(':');
+        target = stoll(line.substr(0, idx));
+        idx += 2;
         string tmp = "";
         while (idx < line.length())
         {

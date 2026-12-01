@@ -1,5 +1,6 @@
+#include <cstdio>
 #include <iostream>
-#include <fstream>
+#include "../../../tools/puzzle_input.hpp"
 #include <string>
 #include <vector>
 
@@ -8,13 +9,12 @@ using namespace std;
 typedef long long ll;
 typedef unsigned long long ull;
 
-ll part1();
-ll part2();
+ll part1(istream &input);
+ll part2(istream &input);
 
 int main()
 {
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
+    aoc::run(part1, part2);
 }
 
 ll process(pair<ll, ll> A, pair<ll, ll> B, pair<ll, ll> target)
@@ -41,9 +41,8 @@ ll process(pair<ll, ll> A, pair<ll, ll> B, pair<ll, ll> target)
     return 3 * x + y;
 }
 
-ll part1()
+ll part1(istream &input)
 {
-    ifstream input("input.txt");
     string line;
     ll res = 0;
 
@@ -51,11 +50,11 @@ ll part1()
     {
         pair<ll, ll> A, B, target;
 
-        sscanf(line.c_str(), "Button A: X+%d, Y+%d", &A.first, &A.second);
+        sscanf(line.c_str(), "Button A: X+%lld, Y+%lld", &A.first, &A.second);
         getline(input, line);
-        sscanf(line.c_str(), "Button B: X+%d, Y+%d", &B.first, &B.second);
+        sscanf(line.c_str(), "Button B: X+%lld, Y+%lld", &B.first, &B.second);
         getline(input, line);
-        sscanf(line.c_str(), "Prize: X=%d, Y=%d", &target.first, &target.second);
+        sscanf(line.c_str(), "Prize: X=%lld, Y=%lld", &target.first, &target.second);
         getline(input, line);
 
         res += process(A, B, target);
@@ -64,9 +63,8 @@ ll part1()
     return res;
 }
 
-ll part2()
+ll part2(istream &input)
 {
-    ifstream input("input.txt");
     string line;
     ull res = 0;
 
@@ -74,11 +72,11 @@ ll part2()
     {
         pair<ll, ll> A, B, target;
 
-        sscanf(line.c_str(), "Button A: X+%d, Y+%d", &A.first, &A.second);
+        sscanf(line.c_str(), "Button A: X+%lld, Y+%lld", &A.first, &A.second);
         getline(input, line);
-        sscanf(line.c_str(), "Button B: X+%d, Y+%d", &B.first, &B.second);
+        sscanf(line.c_str(), "Button B: X+%lld, Y+%lld", &B.first, &B.second);
         getline(input, line);
-        sscanf(line.c_str(), "Prize: X=%d, Y=%d", &target.first, &target.second);
+        sscanf(line.c_str(), "Prize: X=%lld, Y=%lld", &target.first, &target.second);
         getline(input, line);
 
         target.first += ull(1e13);

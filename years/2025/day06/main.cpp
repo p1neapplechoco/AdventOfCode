@@ -1,26 +1,26 @@
-#include <bits/stdc++.h>
-#include <deque>
+#include "../../../tools/puzzle_input.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <iterator>
+#include <sstream>
+#include <string>
+#include <vector>
 
 using namespace std;
 
-#define DEBUG(var) \
-    (std::cout << "[DEBUG]: " << #var << " = " << (var) << '\n')
-
 typedef long long ll;
-typedef unsigned long long ull;
 
-ll part1();
-ll part2();
+ll part1(istream &input);
+ll part2(istream &input);
 
 int main()
 {
-    cout << part1() << endl;
-    cout << part2() << endl;
+    aoc::run(part1, part2);
 }
 
-ll part1()
+ll part1(istream &input)
 {
-    ifstream input("../data/6.txt");
     string line;
     ll res = 0;
 
@@ -41,6 +41,8 @@ ll part1()
     }
 
     int n_rows = vec.size();
+    if (vec.empty())
+        return 0;
     int n_cols = vec[0].size();
 
     for (int i = 0; i < n_cols; i++)
@@ -68,9 +70,8 @@ ll part1()
     return res;
 }
 
-ll part2()
+ll part2(istream &input)
 {
-    ifstream input("../data/6.txt");
     string line;
     ll res = 0;
 
@@ -93,11 +94,11 @@ ll part2()
 
         for (int j = 0; j < n_rows; j++)
         {
-            if (i < vec[j].length() && isdigit(vec[j][i]))
+            if (i < ssize(vec[j]) && isdigit(vec[j][i]))
             {
                 s_col += vec[j][i];
             }
-            if (i < vec[j].length() && vec[j][i] != ' ' && !isdigit(vec[j][i]))
+            if (i < ssize(vec[j]) && vec[j][i] != ' ' && !isdigit(vec[j][i]))
             {
                 s_op += vec[j][i];
             }
@@ -107,7 +108,6 @@ ll part2()
 
         if (s_op != "")
         {
-            cout << "Operation: " << s_op << endl;
             if (s_op == "+")
             {
                 ll tmp_res = 0;

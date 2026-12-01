@@ -1,6 +1,7 @@
+#include "../../../tools/puzzle_input.hpp"
+
 #include <iostream>
 #include <vector>
-#include <fstream>
 #include <string>
 #include <algorithm>
 #include <map>
@@ -10,25 +11,24 @@ using namespace std;
 typedef long long ll;
 typedef unsigned long long ull;
 
-void readFilePart1(string, vector<int> &, vector<int> &);
-void readFilePart2(string, vector<int> &, map<int, int> &);
+void readPart1(istream &input, vector<int> &, vector<int> &);
+void readPart2(istream &input, vector<int> &, map<int, int> &);
 void countingSort(vector<int> &);
 
-ll part1();
-ll part2();
+ll part1(istream &input);
+ll part2(istream &input);
 
 int main()
 {
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
+    aoc::run(part1, part2);
 }
 
-ll part1()
+ll part1(istream &input)
 {
     vector<int> arr_1;
     vector<int> arr_2;
 
-    readFilePart1("input.txt", arr_1, arr_2);
+    readPart1(input, arr_1, arr_2);
 
     countingSort(arr_1);
     countingSort(arr_2);
@@ -40,12 +40,12 @@ ll part1()
     return res;
 }
 
-ll part2()
+ll part2(istream &input)
 {
     vector<int> arr;
     map<int, int> mp;
 
-    readFilePart2("input.txt", arr, mp);
+    readPart2(input, arr, mp);
 
     ll res = 0;
     for (int e : arr)
@@ -54,45 +54,37 @@ ll part2()
     return res;
 }
 
-void readFilePart1(string filename, vector<int> &arr_1, vector<int> &arr_2)
+void readPart1(istream &input, vector<int> &arr_1, vector<int> &arr_2)
 {
-    ifstream input(filename);
-    string line;
-
-    while (getline(input, line))
+    int left, right;
+    while (input >> left >> right)
     {
-        int idx = line.find_first_of(' ');
-        arr_1.push_back(stoi(line.substr(0, idx + 1)));
-        arr_2.push_back(stoi(line.substr(idx + 1)));
+        arr_1.push_back(left);
+        arr_2.push_back(right);
     }
-
-    input.close();
 }
 
-void readFilePart2(string filename, vector<int> &arr, map<int, int> &mp)
+void readPart2(istream &input, vector<int> &arr, map<int, int> &mp)
 {
-    ifstream input(filename);
-    string line;
-
-    while (getline(input, line))
+    int left, right;
+    while (input >> left >> right)
     {
-        int idx = line.find_first_of(' ');
-        arr.push_back(stoi(line.substr(0, idx + 1)));
-        mp[stoi(line.substr(idx + 1))]++;
+        arr.push_back(left);
+        mp[right]++;
     }
-
-    input.close();
 }
 
 void countingSort(vector<int> &arr)
 {
     int n = arr.size();
+    if (arr.empty())
+        return;
     int max_ele = arr[0];
     for (int i = 0; i < n; i++)
         if (arr[i] > max_ele)
             max_ele = arr[i];
 
-    int *count_arr = new int[max_ele + 1]{};
+    vector<int> count_arr(max_ele + 1);
 
     for (int i = 0; i < n; i++)
         count_arr[arr[i]]++;
@@ -100,13 +92,11 @@ void countingSort(vector<int> &arr)
     for (int i = 1; i < max_ele + 1; i++)
         count_arr[i] += count_arr[i - 1];
 
-    int *new_arr = new int[n]; // for output
+    vector<int> new_arr(n); // for output
 
     for (int i = n - 1; i >= 0; i--)
         new_arr[count_arr[arr[i]]-- - 1] = arr[i];
 
     for (int i = 0; i < n; i++)
         arr[i] = new_arr[i];
-
-    delete new_arr;
 }

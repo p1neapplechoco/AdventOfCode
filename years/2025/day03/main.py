@@ -1,3 +1,6 @@
+import sys
+
+
 def max_joltage(bank: str, depth: int = 12):
     dp = {}
 
@@ -16,19 +19,7 @@ def max_joltage(bank: str, depth: int = 12):
 
     return int(helper(bank, depth))
 
-
-res = 0
-
-f = open("../data/3.txt")
-for line in f.readlines():
-    res += max_joltage(line.strip(), 2)
-f.close()
-print(res)
-
-res = 0
-f = open("../data/3.txt")
-for line in f.readlines():
-    res += max_joltage(line.strip(), 12)
-
-print(res)
-f.close()
+if __name__ == "__main__":
+    banks = [line.strip() for line in sys.stdin]
+    for depth in (2, 12):
+        print(sum(max_joltage(bank, depth) for bank in banks))

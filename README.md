@@ -9,7 +9,7 @@
   __________||_______||_________________|___[]___|_/____
 ```
 
-Past puzzles in the archive. A C++20 workbench for the next one.
+A C++20 workbench for Advent of Code. Every season uses `years/YYYY/dayDD/`.
 
 ## Open today's door
 
@@ -47,23 +47,22 @@ Inputs and sample files are local to each checkout. The official site hosts the 
 
 ## Previous Decembers
 
-| Season | Days with source | Original repository snapshot |
+| Season | Days in the workbench | Original source |
 | --- | --- | --- |
-| [2025](archive/2025) | 1–7 in C++, plus a [Python version of Day 3](archive/2025/day_3/main.py) | [aoc2025 · `4c8e711`](https://github.com/p1neapplechoco/aoc2025/tree/4c8e711b6b1755c4be4927f8dcc848c746f2cbc8) |
-| [2024](archive/2024) | 1–5 and 7–15 in C++, plus the [original template](archive/2024/template.cpp) | [advent_of_code_2024 · `9ee354a`](https://github.com/p1neapplechoco/advent_of_code_2024/tree/9ee354a7ecd198e8836a641c029774b2c6e41d36) |
+| [2025](years/2025) | 1–7 in C++, plus [Day 3 in Python](years/2025/day03/main.py) | [aoc2025 · `4c8e711`](https://github.com/p1neapplechoco/aoc2025/tree/4c8e711b6b1755c4be4927f8dcc848c746f2cbc8) |
+| [2024](years/2024) | 1–5 and 7–15 in C++, plus the [original template](years/2024/template.cpp) | [advent_of_code_2024 · `9ee354a`](https://github.com/p1neapplechoco/advent_of_code_2024/tree/9ee354a7ecd198e8836a641c029774b2c6e41d36) |
 
-Run `./aoc calendar 2024` to see the gaps. When you revisit a day, `init` opens a new workspace under `years/` alongside the archive.
-
-<details>
-<summary>Replay an archived solution</summary>
-
-The archive preserves the original source files byte-for-byte. The 2024 programs read `input.txt` from their own day directory. The 2025 programs read `../data/N.txt` from theirs. Supply the corresponding input before running. For example, with `archive/2024/day_1/input.txt` in place, run
+To revisit a day, initialize its local example files, then use the same commands as for today's puzzle.
 
 ```sh
-cd archive/2024/day_1
-g++ -std=c++20 -O2 day1.cpp -o day1.out && ./day1.out
+./aoc init 2024 2
+./aoc run 2024 2          # Reads years/2024/day02/input.txt
+./aoc check 2024 2        # Checks sample.txt against sample.expected
+./aoc calendar 2024       # Shows existing workspaces and open days
 ```
 
-Three known issues carry over from the originals. The 2024 Day 2 parser can read past the end of a report, and the 2024 Day 7 snapshot has a broken `ll` declaration. The 2025 Day 5 source leaves Part 2 unfinished. There is an earlier compiling revision of 2024 Day 7. [View that revision](https://github.com/p1neapplechoco/advent_of_code_2024/blob/eb22708564134dddefd8cfc54a65d467665dd716/day_7/day7.cpp)
+The Python version also reads standard input. From the repository root, run `python3 years/2025/day03/main.py < years/2025/day03/input.txt`.
 
-</details>
+2025 Day 5 Part 2 is still `pending`. The 2024 Day 14 solver uses the example board with `--sample` or `check` and the full board for a personal input. Its original tree search looks for a vertical run of 17 robots and reports `pending` when that pattern never appears.
+
+The original source snapshots are also available together in the [first import commit](https://github.com/p1neapplechoco/AdventOfCode/tree/552e55e84accaf43ae4212b673368025a9722d1e/archive). If you're updating another checkout, personal inputs from `archive/2024/day_N/input.txt` or `archive/2025/data/N.txt` belong in the matching `years/YYYY/dayDD/input.txt`.

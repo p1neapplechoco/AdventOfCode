@@ -1,5 +1,8 @@
+#include "../../../tools/puzzle_input.hpp"
+
 #include <iostream>
-#include <fstream>
+#include <iterator>
+#include <sstream>
 #include <vector>
 #include <string>
 
@@ -8,23 +11,14 @@ using namespace std;
 typedef long long ll;
 typedef unsigned long long ull;
 
-int part1();
-int part2();
-
-int main()
-{
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
-}
-
-int substrCount(string str, string substr)
+int substrCount(const string &str, const string &substr)
 {
     int count = 0;
-    for (int i = 0; i < str.size() - 1; i++)
+    for (size_t i = 0; i + substr.size() <= str.size(); i++)
     {
-        int m = 0;
-        int n = i;
-        for (int j = 0; j < substr.size(); j++)
+        size_t m = 0;
+        size_t n = i;
+        for (size_t j = 0; j < substr.size(); j++)
         {
             if (str[n] == substr[j])
                 m++;
@@ -36,7 +30,7 @@ int substrCount(string str, string substr)
     return count;
 }
 
-int helperXMAS(vector<string> content, int x, int y)
+int helperXMAS(const vector<string> &content, int x, int y)
 {
     string check = "";
 
@@ -49,7 +43,7 @@ int helperXMAS(vector<string> content, int x, int y)
             int nx = x + dir[0] * i;
             int ny = y + dir[1] * i;
 
-            if (nx >= 0 && nx < content.size() && ny >= 0 && ny < content[0].size())
+            if (nx >= 0 && nx < ssize(content) && ny >= 0 && ny < ssize(content[nx]))
                 check += content[nx][ny];
         }
     }
@@ -57,35 +51,21 @@ int helperXMAS(vector<string> content, int x, int y)
     return substrCount(check, "XMAS");
 }
 
-int countXMAS(vector<string> content)
+int countXMAS(const vector<string> &content)
 {
     int m = content.size();
-    int n = content[0].size();
 
     int res = 0;
 
     for (int i = 0; i < m; i++)
-        for (int j = 0; j < n; j++)
+        for (int j = 0; j < ssize(content[i]); j++)
             if (content[i][j] == 'X')
                 res += helperXMAS(content, i, j);
 
     return res;
 }
 
-int part1()
-{
-    ifstream input("input.txt");
-    string line;
-
-    vector<string> content;
-
-    while (getline(input, line))
-        content.push_back(line);
-
-    return countXMAS(content);
-}
-
-int helperMAS(vector<string> content, int x, int y)
+int helperMAS(const vector<string> &content, int x, int y)
 {
     string check = "";
 
@@ -98,37 +78,34 @@ int helperMAS(vector<string> content, int x, int y)
             int nx = x + dir[0] * i;
             int ny = y + dir[1] * i;
 
-            if (nx >= 0 && nx < content.size() && ny >= 0 && ny < content[0].size())
+            if (nx >= 0 && nx < ssize(content) && ny >= 0 && ny < ssize(content[nx]))
                 check += content[nx][ny];
         }
     }
     return substrCount(check, "MAS") >= 2;
 }
 
-int countMAS(vector<string> content)
+int countMAS(const vector<string> &content)
 {
     int m = content.size();
-    int n = content[0].size();
 
     int res = 0;
 
     for (int i = 0; i < m; i++)
-        for (int j = 0; j < n; j++)
+        for (int j = 0; j < ssize(content[i]); j++)
             if (content[i][j] == 'A')
                 res += helperMAS(content, i, j);
 
     return res;
 }
 
-int part2()
+int main()
 {
-    ifstream input("input.txt");
-    string line;
-
+    istringstream input(aoc::read_input());
     vector<string> content;
-
+    string line;
     while (getline(input, line))
         content.push_back(line);
-
-    return countMAS(content);
+    cout << countXMAS(content) << '\n';
+    cout << countMAS(content) << '\n';
 }

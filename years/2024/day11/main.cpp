@@ -1,5 +1,5 @@
 #include <iostream>
-#include <fstream>
+#include "../../../tools/puzzle_input.hpp"
 #include <string>
 #include <vector>
 #include <sstream>
@@ -11,13 +11,12 @@ using namespace std;
 typedef long long ll;
 typedef unsigned long long ull;
 
-ull part1();
-ull part2();
+ull part1(istream &input);
+ull part2(istream &input);
 
 int main()
 {
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
+    aoc::run(part1, part2);
 }
 
 ull blinkDP(ull n, map<pair<ull, int>, ull> &dp, int times)
@@ -43,9 +42,8 @@ ull blinkDP(ull n, map<pair<ull, int>, ull> &dp, int times)
     return dp[{n, times}];
 }
 
-ull part1()
+ull part1(istream &input)
 {
-    ifstream input("input.txt");
     string line;
     ull res = 0;
 
@@ -62,15 +60,14 @@ ull part1()
 
     map<pair<ull, int>, ull> dp;
 
-    for (int stone : stones)
+    for (ull stone : stones)
         res += blinkDP(stone, dp, 25);
 
     return res;
 }
 
-ull part2()
+ull part2(istream &input)
 {
-    ifstream input("input.txt");
     string line;
     ull res = 0;
 
@@ -87,7 +84,7 @@ ull part2()
 
     map<pair<ull, int>, ull> dp;
 
-    for (int stone : stones)
+    for (ull stone : stones)
         res += blinkDP(stone, dp, 75);
 
     return res;

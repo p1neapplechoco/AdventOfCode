@@ -1,5 +1,7 @@
+#include "../../../tools/puzzle_input.hpp"
+
 #include <iostream>
-#include <fstream>
+#include <sstream>
 #include <vector>
 #include <set>
 #include <unordered_map>
@@ -9,34 +11,21 @@ using namespace std;
 typedef long long ll;
 typedef unsigned long long ull;
 
-void readFile(string filename, unordered_map<char, vector<pair<int, int>>> &antennas, int &m, int &n);
-
-int part1();
-int part2();
-
-int main()
+void readAntennas(istream &input, unordered_map<char, vector<pair<int, int>>> &antennas, int &m, int &n)
 {
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
-}
-
-void readFile(string filename, unordered_map<char, vector<pair<int, int>>> &antennas, int &m, int &n)
-{
-    ifstream input("input.txt");
     string line;
 
     m = 0;
     while (getline(input, line))
     {
-        for (n = 0; n < line.size(); n++)
+        for (n = 0; n < static_cast<int>(line.size()); n++)
             if (line[n] != '.')
                 antennas[line[n]].push_back({m, n});
         m++;
     }
-    input.close();
 }
 
-int countAntinodesPart1(unordered_map<char, vector<pair<int, int>>> antennas, int m, int n)
+int countAntinodesPart1(const unordered_map<char, vector<pair<int, int>>> &antennas, int m, int n)
 {
     set<pair<int, int>> antinodes;
     for (auto &antenna : antennas)
@@ -62,17 +51,7 @@ int countAntinodesPart1(unordered_map<char, vector<pair<int, int>>> antennas, in
     return antinodes.size();
 }
 
-int part1()
-{
-    unordered_map<char, vector<pair<int, int>>> antennas;
-    int m, n;
-
-    readFile("input.txt", antennas, m, n);
-
-    return countAntinodesPart1(antennas, m, n);
-}
-
-int countAntinodesPart2(unordered_map<char, vector<pair<int, int>>> antennas, int m, int n)
+int countAntinodesPart2(const unordered_map<char, vector<pair<int, int>>> &antennas, int m, int n)
 {
     set<pair<int, int>> antinodes;
     for (auto &antenna : antennas)
@@ -110,12 +89,12 @@ int countAntinodesPart2(unordered_map<char, vector<pair<int, int>>> antennas, in
     return antinodes.size();
 }
 
-int part2()
+int main()
 {
+    istringstream input(aoc::read_input());
     unordered_map<char, vector<pair<int, int>>> antennas;
-    int m, n;
-
-    readFile("input.txt", antennas, m, n);
-
-    return countAntinodesPart2(antennas, m, n);
+    int rows = 0, cols = 0;
+    readAntennas(input, antennas, rows, cols);
+    cout << countAntinodesPart1(antennas, rows, cols) << '\n';
+    cout << countAntinodesPart2(antennas, rows, cols) << '\n';
 }

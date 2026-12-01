@@ -1,21 +1,12 @@
+#include "../../../tools/puzzle_input.hpp"
+
 #include <iostream>
-#include <fstream>
-#include <sstream>
 #include <string>
 
 using namespace std;
 
 typedef long long ll;
 typedef unsigned long long ull;
-
-int part1();
-int part2();
-
-int main()
-{
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
-}
 
 long long processPart1(string content)
 {
@@ -25,7 +16,7 @@ long long processPart1(string content)
     if (content.find("mul(") == string::npos)
         return 0;
 
-    int pos = content.find("mul(") + 4;
+    size_t pos = content.find("mul(") + 4;
 
     if (pos > content.size())
         return 0;
@@ -39,6 +30,8 @@ long long processPart1(string content)
         tmp += content[pos];
         pos++;
     }
+    if (tmp.empty() || tmp.size() > 3 || pos == content.size())
+        return processPart1(content.substr(pos));
     int a = stoi(tmp);
     pos++;
 
@@ -51,6 +44,8 @@ long long processPart1(string content)
         tmp += content[pos];
         pos++;
     }
+    if (tmp.empty() || tmp.size() > 3 || pos == content.size())
+        return processPart1(content.substr(pos));
     int b = stoi(tmp);
 
     return a * b + processPart1(content.substr(pos));
@@ -75,28 +70,9 @@ long long processPart2(string content)
         return processPart1(content.substr(0, dont_pos)) + processPart2(content.substr(do_pos + 4));
 }
 
-int part1()
+int main()
 {
-    ifstream input("input.txt");
-    ostringstream oss;
-
-    oss << input.rdbuf();
-    string content = oss.str();
-
-    input.close();
-
-    return processPart1(content);
-}
-
-int part2()
-{
-    ifstream input("input.txt");
-    ostringstream oss;
-
-    oss << input.rdbuf();
-    string content = oss.str();
-
-    input.close();
-
-    return processPart2(content);
+    const auto input = aoc::read_input();
+    cout << processPart1(input) << '\n';
+    cout << processPart2(input) << '\n';
 }

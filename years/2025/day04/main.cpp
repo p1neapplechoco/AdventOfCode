@@ -1,41 +1,27 @@
-#include <bits/stdc++.h>
+#include "../../../tools/puzzle_input.hpp"
+
+#include <iterator>
+#include <string>
+#include <vector>
 
 using namespace std;
 
-#define DEBUG(var) \
-    (std::cout << "[DEBUG]: " << #var << " = " << (var) << '\n')
-
 typedef long long ll;
-typedef unsigned long long ull;
 
-ll part1();
-ll part2();
+ll part1(istream &input);
+ll part2(istream &input);
 
 int main()
 {
-    cout << part1() << endl;
-    cout << part2() << endl;
+    aoc::run(part1, part2);
 }
 
 bool is_accessible(vector<string> &grid, int r, int c)
 {
-    // // 4 corners
-    // if (r == 0 && c == 0)
-    //     return true;
-
-    // if (r == 0 && (c == grid[0].length() - 1))
-    //     return true;
-
-    // if ((r == grid.size() - 1) && c == 0)
-    //     return true;
-
-    // if ((r == grid.size() - 1) && (c == grid[0].length() - 1))
-    //     return true;
-
     int count = 0;
 
-    for (int i = ((r > 0) ? -1 : 0); i <= ((r < grid.size() - 1) ? 1 : 0); i++)
-        for (int j = ((c > 0) ? -1 : 0); j <= ((c < grid[0].length() - 1) ? 1 : 0); j++)
+    for (int i = ((r > 0) ? -1 : 0); i <= ((r < ssize(grid) - 1) ? 1 : 0); i++)
+        for (int j = ((c > 0) ? -1 : 0); j <= ((c < ssize(grid[0]) - 1) ? 1 : 0); j++)
         {
             if (i == 0 && j == 0)
                 continue;
@@ -47,9 +33,8 @@ bool is_accessible(vector<string> &grid, int r, int c)
     return count < 4;
 }
 
-ll part1()
+ll part1(istream &input)
 {
-    ifstream input("../data/4.txt");
     string line;
     ll res = 0;
 
@@ -58,31 +43,24 @@ ll part1()
     {
         grid.push_back(line);
     }
-    for (int i = 0; i < grid.size(); i++)
+    for (int i = 0; i < ssize(grid); i++)
     {
-        for (int j = 0; j < grid[0].length(); j++)
+        for (int j = 0; j < ssize(grid[0]); j++)
         {
             if (!(grid[i][j] == '@'))
                 continue;
             if (is_accessible(grid, i, j))
             {
-                // grid[i][j] = 'X';
                 res++;
             }
         }
     }
 
-    // for (int i = 0; i < grid.size(); i++)
-    // {
-    //     cout << grid[i] << endl;
-    // }
-
     return res;
 }
 
-ll part2()
+ll part2(istream &input)
 {
-    ifstream input("../data/4.txt");
     string line;
     ll res = 0;
 
@@ -91,9 +69,9 @@ ll part2()
     {
         grid.push_back(line);
     }
-    for (int i = 0; i < grid.size(); i++)
+    for (int i = 0; i < ssize(grid); i++)
     {
-        for (int j = 0; j < grid[0].length(); j++)
+        for (int j = 0; j < ssize(grid[0]); j++)
         {
             if (!(grid[i][j] == '@'))
                 continue;
@@ -107,11 +85,6 @@ ll part2()
             }
         }
     }
-
-    // for (int i = 0; i < grid.size(); i++)
-    // {
-    //     cout << grid[i] << endl;
-    // }
 
     return res;
 }

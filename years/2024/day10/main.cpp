@@ -1,5 +1,6 @@
 #include <iostream>
-#include <fstream>
+#include <iterator>
+#include "../../../tools/puzzle_input.hpp"
 #include <vector>
 #include <string>
 #include <map>
@@ -10,18 +11,17 @@ using namespace std;
 typedef long long ll;
 typedef unsigned long long ull;
 
-ull part1();
-ull part2();
+ull part1(istream &input);
+ull part2(istream &input);
 
 int main()
 {
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
+    aoc::run(part1, part2);
 }
 
-ull dfsPart1(vector<string> grid, int x, int y, int idx, map<pair<int, int>, int> &visited)
+ull dfsPart1(const vector<string> &grid, int x, int y, int idx, map<pair<int, int>, int> &visited)
 {
-    if (x < 0 || y < 0 || x >= grid.size() || y >= grid[0].size())
+    if (x < 0 || y < 0 || x >= ssize(grid) || y >= ssize(grid[x]))
         return 0;
 
     if (grid[x][y] != idx)
@@ -43,18 +43,16 @@ ull dfsPart1(vector<string> grid, int x, int y, int idx, map<pair<int, int>, int
            dfsPart1(grid, x - 1, y, idx + 1, visited);
 }
 
-ull part1()
+ull part1(istream &input)
 {
     set<pair<int, int>> starts;
     vector<string> grid;
-
-    ifstream input("input.txt");
 
     string line;
     int r = 0;
     while (getline(input, line))
     {
-        for (int i = 0; i < line.size(); i++)
+        for (int i = 0; i < ssize(line); i++)
             if (line[i] == '0')
                 starts.insert({r, i});
 
@@ -76,9 +74,9 @@ ull part1()
     return res;
 }
 
-ull dfsPart2(vector<string> grid, int x, int y, int idx, map<pair<int, int>, int> &visited)
+ull dfsPart2(const vector<string> &grid, int x, int y, int idx, map<pair<int, int>, int> &visited)
 {
-    if (x < 0 || y < 0 || x >= grid.size() || y >= grid[0].size())
+    if (x < 0 || y < 0 || x >= ssize(grid) || y >= ssize(grid[x]))
         return 0;
 
     if (grid[x][y] != idx)
@@ -93,18 +91,16 @@ ull dfsPart2(vector<string> grid, int x, int y, int idx, map<pair<int, int>, int
            dfsPart2(grid, x - 1, y, idx + 1, visited);
 }
 
-ull part2()
+ull part2(istream &input)
 {
     set<pair<int, int>> starts;
     vector<string> grid;
-
-    ifstream input("input.txt");
 
     string line;
     int r = 0;
     while (getline(input, line))
     {
-        for (int i = 0; i < line.size(); i++)
+        for (int i = 0; i < ssize(line); i++)
             if (line[i] == '0')
                 starts.insert({r, i});
 

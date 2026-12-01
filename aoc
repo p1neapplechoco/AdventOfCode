@@ -123,7 +123,8 @@ def run_solution(folder, year, day, sample, check):
         with puzzle_input.open("rb") as data:
             start = perf_counter()
             result = subprocess.run(
-                [str(executable)], cwd=folder, stdin=data, stdout=subprocess.PIPE if check else None, check=True
+                [str(executable)], cwd=folder, stdin=data, stdout=subprocess.PIPE if check else None,
+                env={**os.environ, "AOC_SAMPLE": "1" if sample else "0"}, check=True,
             )
             announce(f"Elapsed {(perf_counter() - start) * 1000:.2f} ms")
 

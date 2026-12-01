@@ -1,5 +1,6 @@
 #include <iostream>
-#include <fstream>
+#include <iterator>
+#include "../../../tools/puzzle_input.hpp"
 #include <string>
 #include <vector>
 #include <set>
@@ -9,18 +10,17 @@ using namespace std;
 typedef long long ll;
 typedef unsigned long long ull;
 
-ll part1();
-ll part2();
+ll part1(istream &input);
+ll part2(istream &input);
 
 int main()
 {
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
+    aoc::run(part1, part2);
 }
 
 bool isValid(vector<string> &garden, int i, int j)
 {
-    return i >= 0 && i < garden.size() && j >= 0 && j < garden[i].size();
+    return i >= 0 && i < ssize(garden) && j >= 0 && j < ssize(garden[i]);
 }
 
 void countAreaAndPerimeter(vector<string> &garden, int i, int j, char type, set<pair<int, int>> &visited, int &area, int &perimeter)
@@ -31,13 +31,13 @@ void countAreaAndPerimeter(vector<string> &garden, int i, int j, char type, set<
     visited.insert({i, j});
     int extra = 4;
 
-    if (i < garden.size() - 1)
+    if (isValid(garden, i + 1, j))
         if (garden[i + 1][j] == type)
             extra--;
-    if (i > 0)
+    if (isValid(garden, i - 1, j))
         if (garden[i - 1][j] == type)
             extra--;
-    if (j < garden[i].size() - 1)
+    if (j < ssize(garden[i]) - 1)
         if (garden[i][j + 1] == type)
             extra--;
     if (j > 0)
@@ -53,9 +53,8 @@ void countAreaAndPerimeter(vector<string> &garden, int i, int j, char type, set<
     countAreaAndPerimeter(garden, i, j - 1, type, visited, area, perimeter);
 }
 
-ll part1()
+ll part1(istream &input)
 {
-    ifstream input("input.txt");
     string line;
     ll res = 0;
 
@@ -68,9 +67,9 @@ ll part1()
 
     set<pair<int, int>> visited;
 
-    for (int i = 0; i < garden.size(); i++)
+    for (int i = 0; i < ssize(garden); i++)
     {
-        for (int j = 0; j < garden[i].size(); j++)
+        for (int j = 0; j < ssize(garden[i]); j++)
         {
             int area = 0;
             int perimeter = 0;
@@ -85,7 +84,7 @@ ll part1()
 
 void dfs(vector<string> &garden, int i, int j, char type, set<pair<int, int>> &visited, set<pair<int, int>> &land)
 {
-    if (isValid(garden, i, j) || garden[i][j] != type || visited.count({i, j}))
+    if (!isValid(garden, i, j) || garden[i][j] != type || visited.count({i, j}))
         return;
 
     visited.insert({i, j});
@@ -138,9 +137,8 @@ int getSides(vector<string> &garden, set<pair<int, int>> land, char type)
     return res;
 }
 
-ll part2()
+ll part2(istream &input)
 {
-    ifstream input("input.txt");
     string line;
     ll res = 0;
 
@@ -153,9 +151,9 @@ ll part2()
 
     set<pair<int, int>> visited;
 
-    for (int i = 0; i < garden.size(); i++)
+    for (int i = 0; i < ssize(garden); i++)
     {
-        for (int j = 0; j < garden[i].size(); j++)
+        for (int j = 0; j < ssize(garden[i]); j++)
         {
             set<pair<int, int>> land;
             dfs(garden, i, j, garden[i][j], visited, land);

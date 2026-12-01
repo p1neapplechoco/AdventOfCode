@@ -1,6 +1,8 @@
+#include "../../../tools/puzzle_input.hpp"
+
 #include <iostream>
+#include <array>
 #include <vector>
-#include <fstream>
 #include <string>
 
 using namespace std;
@@ -8,20 +10,20 @@ using namespace std;
 typedef long long ll;
 typedef unsigned long long ull;
 
-void readFile(string, vector<vector<int>> &, int **&);
+using Rules = array<array<int, 100>, 100>;
 
-int part1();
-int part2();
+void readPages(istream &input, vector<vector<int>> &, Rules &);
+
+int part1(istream &input);
+int part2(istream &input);
 
 int main()
 {
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
+    aoc::run(part1, part2);
 }
 
-void readFile(string filename, vector<vector<int>> &page_numbers, int **&rules)
+void readPages(istream &input, vector<vector<int>> &page_numbers, Rules &rules)
 {
-    ifstream input(filename);
     string line;
 
     while (getline(input, line))
@@ -37,7 +39,7 @@ void readFile(string filename, vector<vector<int>> &page_numbers, int **&rules)
     while (getline(input, line))
     {
         vector<int> page;
-        int i = 0;
+        size_t i = 0;
         string tmp;
 
         while (i < line.size())
@@ -57,38 +59,33 @@ void readFile(string filename, vector<vector<int>> &page_numbers, int **&rules)
 
         page_numbers.push_back(page);
     }
-    input.close();
     return;
 }
 
-int checkPart1(vector<int> &page, int **&rules)
+int checkPart1(vector<int> &page, Rules &rules)
 {
-    for (int i = 1; i < page.size(); i++)
+    for (size_t i = 1; i < page.size(); i++)
         if (!rules[page[i - 1]][page[i]])
             return 0;
     return page[page.size() / 2];
 }
 
-int part1()
+int part1(istream &input)
 {
     int res = 0;
-    int **rules = new int *[100]{};
-
-    for (int i = 0; i < 100; i++)
-        rules[i] = new int[100]{};
+    Rules rules{};
 
     vector<vector<int>> page_numbers;
 
-    readFile("input.txt", page_numbers, rules);
+    readPages(input, page_numbers, rules);
 
     for (vector<int> &page : page_numbers)
         res += checkPart1(page, rules);
 
-    delete[] rules;
     return res;
 }
 
-int checkPart2(vector<int> &page, int **&rules)
+int checkPart2(vector<int> &page, Rules &rules)
 {
 
     if (checkPart1(page, rules))
@@ -115,21 +112,17 @@ int checkPart2(vector<int> &page, int **&rules)
     return page[n / 2];
 }
 
-int part2()
+int part2(istream &input)
 {
     int res = 0;
-    int **rules = new int *[100]{};
-
-    for (int i = 0; i < 100; i++)
-        rules[i] = new int[100]{};
+    Rules rules{};
 
     vector<vector<int>> page_numbers;
 
-    readFile("input.txt", page_numbers, rules);
+    readPages(input, page_numbers, rules);
 
     for (vector<int> &page : page_numbers)
         res += checkPart2(page, rules);
 
-    delete[] rules;
     return res;
 }

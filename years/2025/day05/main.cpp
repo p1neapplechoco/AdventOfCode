@@ -1,20 +1,22 @@
-#include <bits/stdc++.h>
+#include "../../../tools/puzzle_input.hpp"
+
+#include <algorithm>
+#include <istream>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
 
 using namespace std;
 
-#define DEBUG(var) \
-    (std::cout << "[DEBUG]: " << #var << " = " << (var) << '\n')
-
 typedef long long ll;
-typedef unsigned long long ull;
 
-ll part1();
-ll part2();
+ll part1(istream &input);
+const char *part2(istream &);
 
 int main()
 {
-    cout << part1() << endl;
-    cout << part2() << endl;
+    aoc::run(part1, part2);
 }
 
 bool is_fresh(vector<pair<ll, ll>> &db, ll id)
@@ -35,9 +37,8 @@ bool is_fresh(vector<pair<ll, ll>> &db, ll id)
     return false;
 }
 
-ll part1()
+ll part1(istream &input)
 {
-    ifstream input("../data/5.txt");
     string line;
     ll res = 0;
 
@@ -70,33 +71,8 @@ ll part1()
     return res;
 }
 
-ll num_fresh(vector<pair<ll, ll>> &db)
+const char *part2(istream &)
 {
-}
-
-ll part2()
-{
-    ifstream input("../data/5.txt");
-    string line;
-    ll res = 0;
-
-    vector<pair<ll, ll>> db;
-
-    while (getline(input, line) && line != "")
-    {
-        stringstream ss(line);
-
-        string s_l;
-        string s_r;
-
-        getline(ss, s_l, '-');
-        getline(ss, s_r, '-');
-
-        ll l = stoll(s_l);
-        ll r = stoll(s_r);
-
-        db.push_back({l, r});
-    }
-
-    return res;
+    // The original solver stopped after parsing the ranges.
+    return "pending";
 }

@@ -1,101 +1,66 @@
+#include "../../../tools/puzzle_input.hpp"
+
 #include <iostream>
-#include <fstream>
+#include <sstream>
 #include <vector>
 #include <string>
-#include <unordered_set>
+#include <cstdlib>
 
 using namespace std;
 
 typedef long long ll;
 typedef unsigned long long ull;
 
-int part1();
-int part2();
-
-bool isSafePart1(vector<int> &);
-bool isSafePart2(vector<int> &);
+bool isSafePart1(const vector<int> &nums);
+bool isSafePart2(const vector<int> &nums);
 
 int main()
 {
-    cout << "Part 1: " << part1() << endl;
-    cout << "Part 2: " << part2() << endl;
-}
-
-int part1()
-{
-    int res = 0;
-    ifstream input("input.txt");
+    istringstream input(aoc::read_input());
     string line;
-
+    int part1 = 0, part2 = 0;
     while (getline(input, line))
     {
+        istringstream report(line);
         vector<int> nums;
-
-        for (int i = 0; i < line.size(); i++)
-        {
-            string tmp{};
-            while (line[i] != ' ')
-                tmp += line[i++];
-            nums.push_back(stoi(tmp));
-        }
-
-        if (isSafePart1(nums))
-            res++;
+        int level;
+        while (report >> level)
+            nums.push_back(level);
+        if (nums.empty())
+            continue;
+        part1 += isSafePart1(nums);
+        part2 += isSafePart2(nums);
     }
-
-    return res;
+    cout << part1 << '\n' << part2 << '\n';
 }
 
-int part2()
+bool isSafePart1(const vector<int> &nums)
 {
-    int res = 0;
-    ifstream input("input.txt");
-    string line;
-
-    while (getline(input, line))
-    {
-        vector<int> nums;
-
-        for (int i = 0; i < line.size(); i++)
-        {
-            string tmp{};
-            while (line[i] != ' ')
-                tmp += line[i++];
-            nums.push_back(stoi(tmp));
-        }
-
-        if (isSafePart2(nums))
-            res++;
-    }
-
-    return res;
-}
-
-bool isSafePart1(vector<int> &nums)
-{
+    if (nums.size() < 2)
+        return true;
     if (nums[1] == nums[0])
         return false;
 
-    bool isDescending = (nums[1] - nums[0] > 0);
+    bool isAscending = (nums[1] - nums[0] > 0);
 
-    for (int i = 0; i < nums.size() - 1; i++)
+    for (size_t i = 0; i + 1 < nums.size(); i++)
     {
         int d = nums[i + 1] - nums[i];
         bool check = d > 0;
-        if (abs(d) < 1 || abs(d) > 3 || check != isDescending)
+        if (abs(d) < 1 || abs(d) > 3 || check != isAscending)
             return false;
     }
 
     return true;
 }
 
-bool isSafePart2(vector<int> &nums)
+bool isSafePart2(const vector<int> &nums)
 {
 
     if (isSafePart1(nums))
         return true;
     else
-        for (int i = 0; i < nums.size(); i++)
+        for (size_t i = 0; i < nums.size(); i++)
         {
             vector<int> tmp = nums;
             tmp.erase(tmp.begin() + i);
