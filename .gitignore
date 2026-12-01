@@ -1,0 +1,17 @@
+# Personal inputs and puzzle examples stay in the local checkout.
+input.txt
+input.txt.part
+sample.txt
+sample.expected
+/archive/2025/data/
+.env
+.env.*
+
+# Local compiler and Python output
+__pycache__/
+*.pyc
+*.o
+*.out
+/build/
+/archive/*/day_*/main
+
