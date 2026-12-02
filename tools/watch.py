@@ -1,4 +1,4 @@
-"""Rerun a day when its source or selected input changes."""
+"""Rerun a day when main.cpp or input.txt changes."""
 
 import os
 import signal
@@ -32,13 +32,11 @@ def _stop(process):
     process.wait()
 
 
-def watch_solution(root, folder, year, day, sample):
+def watch_solution(root, folder, year, day):
     if os.name != "posix":
         raise RuntimeError("Watch mode requires Linux, macOS, or WSL.")
-    paths = (folder / "main.cpp", folder / ("sample.txt" if sample else "input.txt"))
+    paths = (folder / "main.cpp", folder / "input.txt")
     command = [sys.executable, str(root / "aoc"), "run", str(year), str(day)]
-    if sample:
-        command.append("--sample")
     print(f"Watching {paths[0].relative_to(root)} and {paths[1].name} (Ctrl-C to stop)",
           file=sys.stderr, flush=True)
 

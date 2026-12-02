@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Open a day, run a C++ solution, or check the puzzle sample."""
+"""Prepare and run Advent of Code solutions."""
 
 import argparse
 from datetime import datetime, timedelta, timezone
-import difflib
 import os
 from pathlib import Path
 import shlex
@@ -40,17 +39,14 @@ def arguments():
     for name, description in (
         ("init", "prepare a day and print its puzzle link"),
         ("fetch", "download your input using AOC_SESSION"),
-        ("run", "compile and run a C++ solution"),
-        ("watch", "rerun a day whenever the source or input is saved"),
-        ("check", "compare sample output with sample.expected"),
+        ("run", "compile and run a C++ solution with input.txt"),
+        ("watch", "rerun when main.cpp or input.txt is saved"),
     ):
         command = commands.add_parser(name, help=description, description=description)
         command.add_argument("year", type=int, nargs="?", metavar="YEAR|DAY",
                              help="a day in the current season, or a year followed by its day")
         command.add_argument("day", type=int, nargs="?", metavar="DAY",
                              help="omit both arguments for the latest unlocked puzzle")
-        if name in ("run", "watch"):
-            command.add_argument("--sample", action="store_true", help="use sample.txt instead of input.txt")
     parser.set_defaults(command="calendar", year=None)
     return parser
 
@@ -70,13 +66,13 @@ def initialize(folder, year, day):
     with TemporaryDirectory(dir=folder, prefix=".aoc-init-") as staging:
         staged = Path(staging) / "main.cpp"
         staged.write_text(source, encoding="utf-8")
-        for name in ("main.cpp", "input.txt", "sample.txt", "sample.expected"):
+        for name in ("main.cpp", "input.txt"):
             path = folder / name
             try:
                 if name == "main.cpp":
                     os.link(staged, path)
                 else:
-                    path.touch(mode=0o600 if name == "input.txt" else 0o666, exist_ok=False)
+                    path.touch(mode=0o600, exist_ok=False)
             except FileExistsError:
                 if not path.is_file():
                     raise ValueError(f"Expected a file at {path}.")
@@ -87,25 +83,19 @@ def initialize(folder, year, day):
     print(f"https://adventofcode.com/{year}/day/{day}")
     status = f"created {', '.join(created)}" if created else "already initialized"
     print(f"{folder.relative_to(ROOT)}/  ·  {status}")
-    print(f"Try the example: ./aoc run {year} {day} --sample")
     print(f"Save your input to {folder.relative_to(ROOT)}/input.txt or use ./aoc fetch {year} {day}.")
+    print(f"Run on save with ./aoc watch {year} {day}.")
 
 
-def run_solution(folder, year, day, sample, check):
+def run_solution(folder, year, day):
     rerun_init = f"./aoc init {year} {day}"
     source = folder / "main.cpp"
-    puzzle_input = folder / ("sample.txt" if sample else "input.txt")
+    puzzle_input = folder / "input.txt"
     for path in (source, puzzle_input):
         if not path.is_file():
             if path.name == "input.txt":
                 raise ValueError(f"Save your puzzle input to {path.relative_to(ROOT)} or use ./aoc fetch {year} {day}.")
             raise ValueError(f"Missing {path.relative_to(ROOT)}. Run {rerun_init} to create it.")
-
-    if check:
-        expected_file = folder / "sample.expected"
-        if not expected_file.is_file() or expected_file.stat().st_size == 0:
-            raise ValueError(f"Write the expected output in {expected_file.relative_to(ROOT)}, one line per part.")
-        expected = expected_file.read_text(encoding="utf-8").splitlines()
 
     compiler = shlex.split(os.environ.get("CXX") or "c++")
     if not compiler:
@@ -122,24 +112,9 @@ def run_solution(folder, year, day, sample, check):
         )
         with puzzle_input.open("rb") as data:
             start = perf_counter()
-            result = subprocess.run(
-                [str(executable)], cwd=folder, stdin=data, stdout=subprocess.PIPE if check else None,
-                env={**os.environ, "AOC_SAMPLE": "1" if sample else "0"}, check=True,
-            )
+            subprocess.run([str(executable)], cwd=folder, stdin=data, check=True)
             announce(f"Elapsed {(perf_counter() - start) * 1000:.2f} ms")
 
-    if check:
-        actual = result.stdout.decode("utf-8").splitlines()
-        part_one_only = len(expected) == 1 and len(actual) == 2 and actual[1] == "pending"
-        if part_one_only:
-            actual = actual[:1]
-        if actual != expected:
-            changes = difflib.unified_diff(
-                expected, actual, fromfile="sample.expected", tofile="solver output", lineterm=""
-            )
-            print("\n".join(changes), file=sys.stderr)
-            return 1
-        announce("Part 1 sample matches. Part 2 is pending." if part_one_only else "Sample matches.")
     return 0
 
 
@@ -171,7 +146,7 @@ def main():
     if args.command == "watch":
         if not (folder / "main.cpp").is_file():
             parser.error(f"initialize the day first with ./aoc init {year} {day}")
-        watch_solution(ROOT, folder, year, day, args.sample)
+        watch_solution(ROOT, folder, year, day)
         return 0
     if args.command == "fetch":
         if not folder.is_dir():
@@ -180,8 +155,7 @@ def main():
             parser.error(f"the input unlocks on December {day}, {year} at 00:00 EST")
         print(fetch_input(folder, year, day))
         return 0
-    check = args.command == "check"
-    return run_solution(folder, year, day, sample=check or args.sample, check=check)
+    return run_solution(folder, year, day)
 
 
 if __name__ == "__main__":
