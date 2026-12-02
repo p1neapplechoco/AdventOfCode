@@ -1,9 +1,10 @@
-// Advent of Code @YEAR@, day @DAY@ | https://adventofcode.com/@YEAR@/day/@DAY@
-#include <iostream>
-#include <string>
-#include <vector>
+// Advent of Code 2026, day 2 | https://adventofcode.com/2026/day/2
+#include <bits/stdc++.h>
 
-using Lines = std::vector<std::string>;
+using namespace std;
+using Lines = vector<string>;
+
+typedef long long ll;
 
 auto part1([[maybe_unused]] const Lines& input) {
     // Return your answer here. Numbers and strings both work.
@@ -16,13 +17,13 @@ auto part2([[maybe_unused]] const Lines& input) {
 
 int main() {
     Lines input;
-    for (std::string line; std::getline(std::cin, line);) {
+    for (string line; getline(cin, line);) {
         if (!line.empty() && line.back() == '\r') {
             line.pop_back();
         }
         input.push_back(line);
     }
 
-    std::cout << part1(input) << '\n';
-    std::cout << part2(input) << '\n';
+    cout << part1(input) << '\n';
+    cout << part2(input) << '\n';
 }

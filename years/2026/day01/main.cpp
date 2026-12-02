@@ -6,22 +6,26 @@ using Lines = vector<string>;
 
 typedef long long ll;
 
-auto part1([[maybe_unused]] const Lines& input) {
+auto part1([[maybe_unused]] const Lines &input)
+{
     unordered_map<int, int> mp;
-    
-    for (auto &e: input) {
+
+    for (auto &e : input)
+    {
         mp[stoi(e)] += 1;
     }
 
     priority_queue<pair<int, int>> pq;
-    
-    for (auto &e: mp) {
+
+    for (auto &e : mp)
+    {
         pq.push({e.second, e.first});
     }
 
     ll res = 1;
-    
-    for (int i = 0; i < 3; i++) {
+
+    for (int i = 0; i < 3; i++)
+    {
         res *= pq.top().second;
         pq.pop();
     }
@@ -29,22 +33,26 @@ auto part1([[maybe_unused]] const Lines& input) {
     return res;
 }
 
-auto part2([[maybe_unused]] const Lines& input) {
+auto part2([[maybe_unused]] const Lines &input)
+{
     unordered_map<int, int> mp;
-    
-    for (auto &e: input) {
+
+    for (auto &e : input)
+    {
         mp[stoi(e)] += 1;
     }
 
-    priority_queue<pair<int, int>, vector<pair<int,int>>, greater<>> pq;
-    
-    for (auto &e: mp) {
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
+
+    for (auto &e : mp)
+    {
         pq.push({e.second, e.first});
     }
 
     ll res = 1;
-    
-    for (int i = 0; i < 3; i++) {
+
+    for (int i = 0; i < 3; i++)
+    {
         res *= pq.top().second;
         pq.pop();
     }
@@ -52,10 +60,13 @@ auto part2([[maybe_unused]] const Lines& input) {
     return res;
 }
 
-int main() {
+int main()
+{
     Lines input;
-    for (string line; getline(cin, line);) {
-        if (!line.empty() && line.back() == '\r') {
+    for (string line; getline(cin, line);)
+    {
+        if (!line.empty() && line.back() == '\r')
+        {
             line.pop_back();
         }
         input.push_back(line);
